@@ -10,12 +10,6 @@ public sealed class Unit
 
     public MapPosition Position { get; private set; }
 
-    public int X =>
-        MapCoordinates.ToStoragePosition(Position).Column;
-
-    public int Y =>
-        MapCoordinates.ToStoragePosition(Position).Row;
-
     public int MovementPointsRemaining { get; private set; }
 
     internal Unit(

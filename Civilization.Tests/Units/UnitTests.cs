@@ -20,8 +20,10 @@ public class UnitTests
 
         Assert.Equal(1, settler.Id);
         Assert.Equal(UnitType.Settler, settler.Type);
-        Assert.Equal(10, settler.X);
-        Assert.Equal(15, settler.Y);
+        Assert.Equal(
+            new StoragePosition(10, 15),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
     }
 
     [Fact]
@@ -53,9 +55,6 @@ public class UnitTests
             new MapPosition(6, 2),
             settler.Position
         );
-
-        Assert.Equal(3, settler.X);
-        Assert.Equal(2, settler.Y);
     }
 
     [Fact]
@@ -82,9 +81,6 @@ public class UnitTests
             new MapPosition(7, 3),
             settler.Position
         );
-
-        Assert.Equal(3, settler.X);
-        Assert.Equal(3, settler.Y);
     }
 
     [Fact]
@@ -97,9 +93,10 @@ public class UnitTests
             new MapPosition(6, 2)
         );
 
-        Assert.Equal(new MapPosition(6, 2), unit.Position);
-        Assert.Equal(3, unit.X);
-        Assert.Equal(2, unit.Y);
+        Assert.Equal(
+            new MapPosition(6, 2),
+            unit.Position
+        );
     }
 
     [Fact]
@@ -112,9 +109,10 @@ public class UnitTests
             new StoragePosition(3, 2)
         );
 
-        Assert.Equal(new MapPosition(6, 2), unit.Position);
-        Assert.Equal(3, unit.X);
-        Assert.Equal(2, unit.Y);
+        Assert.Equal(
+            new StoragePosition(3, 2),
+            MapCoordinates.ToStoragePosition(unit.Position)
+        );
     }
 
     [Fact]

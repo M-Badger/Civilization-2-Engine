@@ -73,8 +73,11 @@ public class UnitMovementPointsTests
             game.TryMoveUnit(settler.Id, 12, 10)
         );
 
-        Assert.Equal(11, settler.X);
-        Assert.Equal(10, settler.Y);
+        Assert.Equal(
+            new StoragePosition(11, 10),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
         Assert.Equal(0, settler.MovementPointsRemaining);
     }
 

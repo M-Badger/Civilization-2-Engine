@@ -51,8 +51,11 @@ public class UnitMovementTests
         );
 
         Assert.True(moved);
-        Assert.Equal(10 + dx, settler.X);
-        Assert.Equal(10 + dy, settler.Y);
+        Assert.Equal(
+            new StoragePosition(10 + dx, 10 + dy),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
     }
 
     [Fact]
@@ -73,8 +76,11 @@ public class UnitMovementTests
         );
 
         Assert.False(moved);
-        Assert.Equal(10, settler.X);
-        Assert.Equal(10, settler.Y);
+        Assert.Equal(
+            new StoragePosition(10, 10),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
     }
 
     [Fact]
@@ -115,8 +121,11 @@ public class UnitMovementTests
         );
 
         Assert.False(moved);
-        Assert.Equal(0, settler.X);
-        Assert.Equal(0, settler.Y);
+        Assert.Equal(
+            new StoragePosition(0, 0),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
     }
 
     [Fact]
@@ -140,8 +149,11 @@ public class UnitMovementTests
         );
 
         Assert.False(moved);
-        Assert.Equal(10, settler.X);
-        Assert.Equal(10, settler.Y);
+        Assert.Equal(
+            new StoragePosition(10, 10),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
     }
 
     [Fact]
@@ -171,8 +183,11 @@ public class UnitMovementTests
             game.TryMoveUnit(settler.Id, 11, 12)
         );
 
-        Assert.Equal(11, settler.X);
-        Assert.Equal(12, settler.Y);
+        Assert.Equal(
+            new StoragePosition(11, 12),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
     }
 
     [Fact]
@@ -193,8 +208,11 @@ public class UnitMovementTests
         );
 
         Assert.True(moved);
-        Assert.Equal(10, settler.X);
-        Assert.Equal(11, settler.Y);
+        Assert.Equal(
+            new StoragePosition(10, 11),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
     }
 
     [Theory]
@@ -220,8 +238,11 @@ public class UnitMovementTests
 
         Assert.False(moved);
 
-        Assert.Equal(10, settler.X);
-        Assert.Equal(10, settler.Y);
+        Assert.Equal(
+            new StoragePosition(10, 10),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
         Assert.Equal(1, settler.MovementPointsRemaining);
     }
 
@@ -252,8 +273,11 @@ public class UnitMovementTests
         );
 
         Assert.True(moved);
-        Assert.Equal(0, settler.X);
-        Assert.Equal(10, settler.Y);
+        Assert.Equal(
+            new StoragePosition(0, 10),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
     }
 
     [Fact]
@@ -283,8 +307,11 @@ public class UnitMovementTests
         );
 
         Assert.True(moved);
-        Assert.Equal(19, settler.X);
-        Assert.Equal(10, settler.Y);
+        Assert.Equal(
+            new StoragePosition(19, 10),
+            MapCoordinates.ToStoragePosition(settler.Position)
+        );
+
     }
 
     [Fact]
@@ -298,6 +325,8 @@ public class UnitMovementTests
             10
         );
 
+        MapPosition originalPosition = settler.Position;
+
         bool moved = game.TryMoveUnit(
             settler.Id,
             0,
@@ -305,7 +334,7 @@ public class UnitMovementTests
         );
 
         Assert.False(moved);
-        Assert.Equal(19, settler.X);
+        Assert.Equal(originalPosition, settler.Position);
     }
 
     [Fact]

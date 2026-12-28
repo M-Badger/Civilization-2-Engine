@@ -51,8 +51,11 @@ public class WorldMapTests
 
         MapTile tile = world.GetTile(25, 17);
 
-        Assert.Equal(25, tile.X);
-        Assert.Equal(17, tile.Y);
+        Assert.Equal(
+            new StoragePosition(25, 17),
+            MapCoordinates.ToStoragePosition(tile.Position)
+        );
+
         Assert.Equal(TerrainType.Ocean, tile.Terrain);
     }
 
@@ -247,9 +250,6 @@ public class WorldMapTests
             new MapPosition(6, 2),
             tile.Position
         );
-
-        Assert.Equal(3, tile.X);
-        Assert.Equal(2, tile.Y);
     }
 
     [Fact]
@@ -263,8 +263,5 @@ public class WorldMapTests
             new MapPosition(7, 3),
             tile.Position
         );
-
-        Assert.Equal(3, tile.X);
-        Assert.Equal(3, tile.Y);
     }
 }

@@ -141,8 +141,7 @@ public class GameTurnTests
         Unit produced = Assert.Single(game.Units);
 
         Assert.Equal(UnitType.Settler, produced.Type);
-        Assert.Equal(city.X, produced.X);
-        Assert.Equal(city.Y, produced.Y);
+        Assert.Equal(city.Position, produced.Position);
 
         Assert.Equal(0, city.Production.AccumulatedShields);
         Assert.False(city.Production.IsComplete);

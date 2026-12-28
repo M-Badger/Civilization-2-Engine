@@ -11,12 +11,6 @@ public sealed class City
 
     public MapPosition Position { get; }
 
-    public int X =>
-        MapCoordinates.ToStoragePosition(Position).Column;
-
-    public int Y =>
-        MapCoordinates.ToStoragePosition(Position).Row;
-
     public int Population { get; private set; }
 
     public CityProduction Production { get; }

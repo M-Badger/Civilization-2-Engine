@@ -1,4 +1,5 @@
 using Civilization.Core.Cities;
+using Civilization.Core.World;
 
 namespace Civilization.Tests.Cities;
 
@@ -16,8 +17,10 @@ public class CityTests
 
         Assert.Equal(1, city.Id);
         Assert.Equal("Rome", city.Name);
-        Assert.Equal(10, city.X);
-        Assert.Equal(15, city.Y);
+        Assert.Equal(
+            new StoragePosition(10, 15),
+            MapCoordinates.ToStoragePosition(city.Position)
+        );
         Assert.Equal(1, city.Population);
     }
 

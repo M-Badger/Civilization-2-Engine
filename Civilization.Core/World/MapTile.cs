@@ -4,12 +4,6 @@ public sealed class MapTile
 {
     public MapPosition Position { get; }
 
-    public int X =>
-        MapCoordinates.ToStoragePosition(Position).Column;
-
-    public int Y =>
-        MapCoordinates.ToStoragePosition(Position).Row;
-
     public TerrainType Terrain { get; set; }
 
     public MapTile(

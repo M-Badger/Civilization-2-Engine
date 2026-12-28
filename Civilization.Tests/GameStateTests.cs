@@ -84,8 +84,10 @@ public class GameStateTests
             y
         );
 
-        Assert.Equal(x, unit.X);
-        Assert.Equal(y, unit.Y);
+        Assert.Equal(
+            new StoragePosition(x, y),
+            MapCoordinates.ToStoragePosition(unit.Position)
+        );
     }
 
     [Theory]
