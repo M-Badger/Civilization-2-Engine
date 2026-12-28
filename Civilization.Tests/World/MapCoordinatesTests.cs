@@ -69,4 +69,59 @@ public class MapCoordinatesTests
             }
         }
     }
+
+    [Fact]
+    public void FromStorage_AcceptsStoragePosition()
+    {
+        StoragePosition storage = new(3, 2);
+
+        MapPosition logical =
+            MapCoordinates.FromStorage(storage);
+
+        Assert.Equal(new MapPosition(6, 2), logical);
+    }
+
+    [Fact]
+    public void ToStoragePosition_ReturnsStoragePosition()
+    {
+        MapPosition logical = new(7, 3);
+
+        StoragePosition storage =
+            MapCoordinates.ToStoragePosition(logical);
+
+        Assert.Equal(new StoragePosition(3, 3), storage);
+    }
+
+    [Fact]
+    public void TypedConversions_RoundTrip()
+    {
+        for (int row = 0; row < 20; row++)
+        {
+            for (int column = 0; column < 20; column++)
+            {
+                StoragePosition original = new(
+                    column,
+                    row
+                );
+
+                MapPosition logical =
+                    MapCoordinates.FromStorage(original);
+
+                StoragePosition restored =
+                    MapCoordinates.ToStoragePosition(logical);
+
+                Assert.Equal(original, restored);
+            }
+        }
+    }
+
+    [Fact]
+    public void ToStoragePosition_RejectsInvalidParity()
+    {
+        MapPosition invalid = new(4, 3);
+
+        Assert.Throws<ArgumentException>(
+            () => MapCoordinates.ToStoragePosition(invalid)
+        );
+    }
 }

@@ -338,4 +338,75 @@ public class UnitMovementTests
             game.TryMoveUnit(settler.Id, 19, 10)
         );
     }
+
+    [Fact]
+    public void TryMoveUnit_AcceptsLogicalDestination()
+    {
+        GameState game = CreateGame();
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            new MapPosition(20, 10)
+        );
+
+        MapPosition destination = new(21, 11);
+
+        bool moved = game.TryMoveUnit(
+            settler.Id,
+            destination
+        );
+
+        Assert.True(moved);
+        Assert.Equal(destination, settler.Position);
+    }
+
+    [Fact]
+    public void TryMoveUnit_AcceptsStorageDestination()
+    {
+        GameState game = CreateGame();
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            new StoragePosition(10, 10)
+        );
+
+        StoragePosition destination = new(10, 11);
+
+        bool moved = game.TryMoveUnit(
+            settler.Id,
+            destination
+        );
+
+        Assert.True(moved);
+
+        Assert.Equal(
+            MapCoordinates.FromStorage(destination),
+            settler.Position
+        );
+    }
+
+    [Fact]
+    public void TryMoveUnit_RejectsInvalidLogicalDestination()
+    {
+        GameState game = CreateGame();
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            new MapPosition(20, 10)
+        );
+
+        bool moved = game.TryMoveUnit(
+            settler.Id,
+            new MapPosition(20, 11)
+        );
+
+        Assert.False(moved);
+
+        Assert.Equal(
+            new MapPosition(20, 10),
+            settler.Position
+        );
+
+        Assert.Equal(1, settler.MovementPointsRemaining);
+    }
 }

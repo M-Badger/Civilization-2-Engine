@@ -1,3 +1,5 @@
+using Civilization.Core.World;
+
 namespace Civilization.Core.Units;
 
 public sealed class Unit
@@ -6,9 +8,13 @@ public sealed class Unit
 
     public UnitType Type { get; }
 
-    public int X { get; private set; }
+    public MapPosition Position { get; private set; }
 
-    public int Y { get; private set; }
+    public int X =>
+        MapCoordinates.ToStoragePosition(Position).Column;
+
+    public int Y =>
+        MapCoordinates.ToStoragePosition(Position).Row;
 
     public int MovementPointsRemaining { get; private set; }
 
@@ -25,13 +31,14 @@ public sealed class Unit
 
         Id = id;
         Type = type;
-        X = x;
-        Y = y;
+        Position = MapCoordinates.FromStorage(x, y);
 
         MovementPointsRemaining = definition.MovementPoints;
     }
 
-    internal void MoveTo(int x, int y, int movementCost)
+    internal void MoveTo(
+        MapPosition destination,
+        int movementCost)
     {
         if (movementCost <= 0 ||
             movementCost > MovementPointsRemaining)
@@ -41,9 +48,7 @@ public sealed class Unit
             );
         }
 
-        X = x;
-        Y = y;
-
+        Position = destination;
         MovementPointsRemaining -= movementCost;
     }
 

@@ -2,15 +2,22 @@ namespace Civilization.Core.World;
 
 public sealed class MapTile
 {
-	public int X { get; }
-	public int Y { get; }
+    public MapPosition Position { get; }
 
-	public TerrainType Terrain { get; set; }
+    public int X =>
+        MapCoordinates.ToStoragePosition(Position).Column;
 
-	public MapTile(int x, int y, TerrainType terrain)
-	{
-		X = x;
-		Y = y;
-		Terrain = terrain;
-	}
+    public int Y =>
+        MapCoordinates.ToStoragePosition(Position).Row;
+
+    public TerrainType Terrain { get; set; }
+
+    public MapTile(
+        int x,
+        int y,
+        TerrainType terrain)
+    {
+        Position = MapCoordinates.FromStorage(x, y);
+        Terrain = terrain;
+    }
 }

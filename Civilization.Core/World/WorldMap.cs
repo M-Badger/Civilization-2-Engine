@@ -86,9 +86,52 @@ public sealed class WorldMap
 			);
 		}
 
-		var (column, row) =
-			MapCoordinates.ToStorage(position);
+		StoragePosition storage =
+			MapCoordinates.ToStoragePosition(position);
 
-		return _tiles[column, row];
+		return GetTile(storage);
+	}
+
+	public bool IsValidCoordinate(StoragePosition position)
+	{
+		return IsValidCoordinate(
+			position.Column,
+			position.Row
+		);
+	}
+
+	public MapTile GetTile(StoragePosition position)
+	{
+		return GetTile(
+			position.Column,
+			position.Row
+		);
+	}
+
+	public bool TryGetTile(
+		StoragePosition position,
+		out MapTile? tile)
+	{
+		return TryGetTile(
+			position.Column,
+			position.Row,
+			out tile
+		);
+	}
+
+	public bool TryGetTile(
+		MapPosition position,
+		out MapTile? tile)
+	{
+		if (!Topology.IsValidPosition(position))
+		{
+			tile = null;
+			return false;
+		}
+
+		StoragePosition storage =
+			MapCoordinates.ToStoragePosition(position);
+
+		return TryGetTile(storage, out tile);
 	}
 }

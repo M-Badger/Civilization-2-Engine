@@ -274,4 +274,56 @@ public class CityFoundingTests
 
         Assert.Single(game.Cities);
     }
+
+    [Fact]
+    public void FoundedCity_UsesLogicalMapPosition()
+    {
+        GameState game = CreateGame();
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            3,
+            2
+        );
+
+        Assert.True(
+            game.TryFoundCity(settler.Id, "Rome")
+        );
+
+        City city = Assert.Single(game.Cities);
+
+        Assert.Equal(
+            new MapPosition(6, 2),
+            city.Position
+        );
+
+        Assert.Equal(3, city.X);
+        Assert.Equal(2, city.Y);
+    }
+
+    [Fact]
+    public void FoundedCity_OddRowUsesStaggeredCoordinates()
+    {
+        GameState game = CreateGame();
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            3,
+            3
+        );
+
+        Assert.True(
+            game.TryFoundCity(settler.Id, "Athens")
+        );
+
+        City city = Assert.Single(game.Cities);
+
+        Assert.Equal(
+            new MapPosition(7, 3),
+            city.Position
+        );
+
+        Assert.Equal(3, city.X);
+        Assert.Equal(3, city.Y);
+    }
 }

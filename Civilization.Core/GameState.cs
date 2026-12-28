@@ -66,10 +66,63 @@ public sealed class GameState
         return unit;
     }
 
+    public Unit PlaceUnit(
+        UnitType type,
+        MapPosition position)
+    {
+        if (!World.Topology.IsValidPosition(position))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(position),
+                $"Position {position} is outside the world map."
+            );
+        }
+
+        StoragePosition storage =
+            MapCoordinates.ToStoragePosition(position);
+
+        return PlaceUnit(
+            type,
+            storage.Column,
+            storage.Row
+        );
+    }
+
+    public Unit PlaceUnit(
+        UnitType type,
+        StoragePosition position)
+    {
+        return PlaceUnit(
+            type,
+            position.Column,
+            position.Row
+        );
+    }
+
     public bool TryMoveUnit(
         int unitId,
         int destinationX,
         int destinationY)
+    {
+        if (!World.IsValidCoordinate(
+            destinationX,
+            destinationY))
+        {
+            return false;
+        }
+
+        MapPosition destination =
+            MapCoordinates.FromStorage(
+                destinationX,
+                destinationY
+            );
+
+        return TryMoveUnit(unitId, destination);
+    }
+
+    public bool TryMoveUnit(
+        int unitId,
+        MapPosition destination)
     {
         Unit? unit = _units.Find(u => u.Id == unitId);
 
@@ -80,36 +133,22 @@ public sealed class GameState
         if (unit.MovementPointsRemaining < 1)
             return false;
 
-        // Destination must be inside the map.
-        if (!World.IsValidCoordinate(destinationX, destinationY))
+        // Destination must be a valid logical map position.
+        if (!World.Topology.IsValidPosition(destination))
             return false;
 
-        // Convert storage coordinates into logical map positions.
-        MapPosition currentPosition = MapCoordinates.FromStorage(
-            unit.X,
-            unit.Y
-        );
-
-        MapPosition destinationPosition = MapCoordinates.FromStorage(
-            destinationX,
-            destinationY
-        );
-
-        // Apply the map's adjacency rules.
+        // Apply topology-aware adjacency.
         if (!World.Topology.AreAdjacent(
-            currentPosition,
-            destinationPosition))
+            unit.Position,
+            destination))
         {
             return false;
         }
 
-        MapTile destination = World.GetTile(
-            destinationX,
-            destinationY
-        );
+        MapTile destinationTile = World.GetTile(destination);
 
         // Land units cannot enter ocean tiles.
-        if (destination.Terrain == TerrainType.Ocean)
+        if (destinationTile.Terrain == TerrainType.Ocean)
             return false;
 
         const int movementCost = 1;
@@ -117,13 +156,20 @@ public sealed class GameState
         if (unit.MovementPointsRemaining < movementCost)
             return false;
 
-        unit.MoveTo(
-            destinationX,
-            destinationY,
-            movementCost
-        );
+        unit.MoveTo(destination, movementCost);
 
         return true;
+    }
+
+    public bool TryMoveUnit(
+        int unitId,
+        StoragePosition destination)
+    {
+        return TryMoveUnit(
+            unitId,
+            destination.Column,
+            destination.Row
+        );
     }
 
     public bool TryFoundCity(int settlerId, string cityName)
@@ -145,13 +191,10 @@ public sealed class GameState
             return false;
 
         // Validate the Settler's location.
-        if (!World.IsValidCoordinate(settler.X, settler.Y))
+        if (!World.Topology.IsValidPosition(settler.Position))
             return false;
 
-        MapTile tile = World.GetTile(
-            settler.X,
-            settler.Y
-        );
+        MapTile tile = World.GetTile(settler.Position);
 
         // Check whether the terrain permits founding.
         if (!CityRules.CanFoundOn(tile.Terrain))
@@ -159,8 +202,7 @@ public sealed class GameState
 
         // Prevent two cities occupying the same tile.
         if (_cities.Any(city =>
-            city.X == settler.X &&
-            city.Y == settler.Y))
+            city.Position == settler.Position))
         {
             return false;
         }
@@ -173,8 +215,7 @@ public sealed class GameState
         City city = new(
             id: _nextCityId,
             name: cityName,
-            x: settler.X,
-            y: settler.Y
+            position: settler.Position
         );
 
         // Commit the founding operation.
@@ -234,7 +275,7 @@ public sealed class GameState
                 completingCities.Add(city);
 
                 // Validate the location where the unit will appear.
-                if (!World.IsValidCoordinate(city.X, city.Y))
+                if (!World.Topology.IsValidPosition(city.Position))
                 {
                     throw new InvalidOperationException(
                         "City has an invalid production location."
@@ -276,8 +317,7 @@ public sealed class GameState
 
             PlaceUnit(
                 UnitType.Settler,
-                city.X,
-                city.Y
+                city.Position
             );
 
             production.CompleteProduction();

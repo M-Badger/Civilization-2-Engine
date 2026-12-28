@@ -137,4 +137,134 @@ public class WorldMapTests
         Assert.NotNull(world.GetTile(0, 10));
         Assert.NotNull(world.GetTile(19, 10));
     }
+
+    [Fact]
+    public void GetTile_StoragePositionMatchesIntegerCoordinates()
+    {
+        WorldMap world = new(20, 20);
+
+        MapTile fromIntegers = world.GetTile(3, 2);
+
+        MapTile fromPosition = world.GetTile(
+            new StoragePosition(3, 2)
+        );
+
+        Assert.Same(fromIntegers, fromPosition);
+    }
+
+    [Fact]
+    public void GetTile_MapPositionMatchesStoragePosition()
+    {
+        WorldMap world = new(20, 20);
+
+        StoragePosition storage = new(3, 3);
+
+        MapPosition logical =
+            MapCoordinates.FromStorage(storage);
+
+        Assert.Same(
+            world.GetTile(storage),
+            world.GetTile(logical)
+        );
+    }
+
+    [Fact]
+    public void IsValidCoordinate_StoragePositionValidatesBounds()
+    {
+        WorldMap world = new(20, 20);
+
+        Assert.True(
+            world.IsValidCoordinate(new StoragePosition(0, 0))
+        );
+
+        Assert.False(
+            world.IsValidCoordinate(new StoragePosition(-1, 0))
+        );
+
+        Assert.False(
+            world.IsValidCoordinate(new StoragePosition(20, 0))
+        );
+    }
+
+    [Fact]
+    public void TryGetTile_StoragePositionHandlesInvalidCoordinates()
+    {
+        WorldMap world = new(20, 20);
+
+        bool found = world.TryGetTile(
+            new StoragePosition(-1, 0),
+            out MapTile? tile
+        );
+
+        Assert.False(found);
+        Assert.Null(tile);
+    }
+
+    [Fact]
+    public void TryGetTile_MapPositionHandlesValidCoordinates()
+    {
+        WorldMap world = new(20, 20);
+
+        MapPosition position =
+            MapCoordinates.FromStorage(3, 2);
+
+        bool found = world.TryGetTile(
+            position,
+            out MapTile? tile
+        );
+
+        Assert.True(found);
+        Assert.NotNull(tile);
+
+        Assert.Same(
+            world.GetTile(3, 2),
+            tile
+        );
+    }
+
+    [Fact]
+    public void TryGetTile_MapPositionRejectsInvalidParity()
+    {
+        WorldMap world = new(20, 20);
+
+        bool found = world.TryGetTile(
+            new MapPosition(4, 3),
+            out MapTile? tile
+        );
+
+        Assert.False(found);
+        Assert.Null(tile);
+    }
+
+    [Fact]
+    public void MapTile_EvenRowUsesLogicalPosition()
+    {
+        WorldMap world = new(20, 20);
+
+        MapTile tile = world.GetTile(3, 2);
+
+        Assert.Equal(
+            new MapPosition(6, 2),
+            tile.Position
+        );
+
+        Assert.Equal(3, tile.X);
+        Assert.Equal(2, tile.Y);
+    }
+
+    [Fact]
+    public void MapTile_OddRowUsesLogicalPosition()
+    {
+        WorldMap world = new(20, 20);
+
+        MapTile tile = world.GetTile(3, 3);
+
+        Assert.Equal(
+            new MapPosition(7, 3),
+            tile.Position
+        );
+
+        Assert.Equal(3, tile.X);
+        Assert.Equal(3, tile.Y);
+    }
 }

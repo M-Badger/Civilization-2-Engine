@@ -26,4 +26,21 @@ public static class MapCoordinates
             position.Y
         );
     }
+
+    public static MapPosition FromStorage(
+        StoragePosition position)
+    {
+        return FromStorage(
+            position.Column,
+            position.Row
+        );
+    }
+
+    public static StoragePosition ToStoragePosition(
+        MapPosition position)
+    {
+        var (column, row) = ToStorage(position);
+
+        return new StoragePosition(column, row);
+    }
 }
